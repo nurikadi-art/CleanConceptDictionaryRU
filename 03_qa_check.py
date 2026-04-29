@@ -9,10 +9,9 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import config
-
 import anthropic
+
+import config
 
 
 def call_qa_with_retry(client: anthropic.Anthropic, batch: dict) -> dict:
@@ -22,7 +21,7 @@ def call_qa_with_retry(client: anthropic.Anthropic, batch: dict) -> dict:
     for attempt in range(config.MAX_RETRIES):
         try:
             response = client.messages.create(
-                model=config.MODEL,
+                model=config.MODEL_QA,
                 max_tokens=config.MAX_TOKENS,
                 temperature=config.TEMPERATURE,
                 system=config.STAGE2_SYSTEM_PROMPT,

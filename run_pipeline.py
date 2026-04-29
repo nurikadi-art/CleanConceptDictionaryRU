@@ -3,12 +3,12 @@
 Orchestrator for the Russian dictionary generation pipeline.
 
 Usage:
-    python run_pipeline.py                    # Run all stages
-    python run_pipeline.py --stage 1          # Run only Stage 1 (generate)
-    python run_pipeline.py --stage 1 --count 50  # Generate first 50 words
-    python run_pipeline.py --stage 2          # Run only Stage 2 (QA)
-    python run_pipeline.py --stage 3          # Run only Stage 3 (fix)
-    python run_pipeline.py --stage 0          # Run only lemma extraction
+    python run_pipeline.py                              # Run all stages
+    python run_pipeline.py --stage 0                    # Extract lemmas + filter by frequency
+    python run_pipeline.py --stage 1                    # Generate definitions
+    python run_pipeline.py --stage 1 --start 502 --count 4000
+    python run_pipeline.py --stage 2                    # QA check
+    python run_pipeline.py --stage 3                    # Fix failing definitions
 """
 
 import argparse
@@ -16,7 +16,7 @@ import subprocess
 import sys
 import os
 
-SCRIPTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts")
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def run_script(name: str, extra_args=None):
@@ -54,6 +54,7 @@ def main():
         # Run specific stage
         if args.stage == 0:
             run_script("01_extract_lemmas.py")
+            run_script("00_filter_by_frequency.py")
         elif args.stage == 1:
             run_script("02_generate_definitions.py", stage1_args)
         elif args.stage == 2:
@@ -63,6 +64,7 @@ def main():
     else:
         # Run all stages
         run_script("01_extract_lemmas.py")
+        run_script("00_filter_by_frequency.py")
         run_script("02_generate_definitions.py", stage1_args)
         run_script("03_qa_check.py")
         run_script("04_fix_definitions.py")

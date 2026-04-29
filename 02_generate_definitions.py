@@ -7,15 +7,12 @@ Supports resume (skips words already defined) and configurable word range.
 import argparse
 import json
 import os
-import sys
 import time
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import config
-
 from typing import Optional
 
 import anthropic
+
+import config
 
 
 def load_existing_definitions(path: str) -> dict:
@@ -40,7 +37,7 @@ def call_api_with_retry(client: anthropic.Anthropic, words: list) -> dict:
     for attempt in range(config.MAX_RETRIES):
         try:
             response = client.messages.create(
-                model=config.MODEL,
+                model=config.MODEL_GENERATE,
                 max_tokens=config.MAX_TOKENS,
                 temperature=config.TEMPERATURE,
                 system=config.STAGE1_SYSTEM_PROMPT,

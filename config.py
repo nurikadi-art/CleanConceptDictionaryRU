@@ -1,6 +1,14 @@
 """Configuration for the Russian dictionary generation pipeline."""
 
-MODEL = "claude-sonnet-4-20250514"
+# Default model — used by stages that don't override below.
+MODEL = "claude-sonnet-4-6"
+
+# Per-stage models. QA is essentially classification, so Haiku is plenty
+# and ~3x cheaper than Sonnet. Generation and rewrite stay on Sonnet for quality.
+MODEL_GENERATE = MODEL
+MODEL_QA = "claude-haiku-4-5-20251001"
+MODEL_FIX = MODEL
+
 TEMPERATURE = 0.3
 MAX_TOKENS = 4096
 

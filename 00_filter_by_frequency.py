@@ -7,9 +7,7 @@ Cross-references lemmas with a frequency list and keeps the top N most common wo
 import argparse
 import os
 import re
-import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
 
 CYRILLIC_RE = re.compile(r'^[а-яёА-ЯЁ\-]+$')
@@ -35,8 +33,8 @@ def load_lemmas(path):
 
 def filter_lemmas(target_count=50000):
     freq_path = os.path.join(config.DATA_DIR, "ru_frequency.txt")
-    lemmas_path = config.LEMMAS_FILE
-    output_path = os.path.join(config.OUTPUT_DIR, "lemmas_filtered.txt")
+    lemmas_path = config.LEMMAS_ALL_FILE
+    output_path = config.LEMMAS_FILE
 
     print(f"Loading frequency data from {freq_path}...")
     freq = load_frequency(freq_path)

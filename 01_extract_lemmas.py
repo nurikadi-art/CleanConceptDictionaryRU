@@ -5,12 +5,9 @@ Filters out proper nouns, abbreviations, and non-Cyrillic entries.
 """
 
 import re
-import sys
 import os
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
-
 import pymorphy3
 
 CYRILLIC_RE = re.compile(r'^[а-яёА-ЯЁ\-]+$')
@@ -98,4 +95,4 @@ def extract_lemmas(input_path: str, output_path: str):
 
 
 if __name__ == '__main__':
-    extract_lemmas(config.RAW_WORDS_FILE, config.LEMMAS_FILE)
+    extract_lemmas(config.RAW_WORDS_FILE, config.LEMMAS_ALL_FILE)
