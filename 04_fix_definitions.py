@@ -11,10 +11,11 @@ import time
 
 import anthropic
 
+import claude_cli
 import config
 
 
-def call_fix_with_retry(client: anthropic.Anthropic, batch: dict) -> dict:
+def call_fix_with_retry(client, batch: dict) -> dict:
     """Call Claude API to fix definitions, with retry logic."""
     user_prompt = (
         "Исправь следующие определения. Проблемы указаны в скобках: "
@@ -22,6 +23,7 @@ def call_fix_with_retry(client: anthropic.Anthropic, batch: dict) -> dict:
     )
 
     for attempt in range(config.MAX_RETRIES):
+        text = ""
         try:
             response = client.messages.create(
                 model=config.MODEL_FIX,
@@ -39,9 +41,10 @@ def call_fix_with_retry(client: anthropic.Anthropic, batch: dict) -> dict:
 
         except json.JSONDecodeError as e:
             print(f"  JSON parse error (attempt {attempt + 1}): {e}")
+            print(f"  Raw response: {text[:200]}...")
             if attempt < config.MAX_RETRIES - 1:
                 time.sleep(config.RETRY_DELAY * (2 ** attempt))
-        except anthropic.APIError as e:
+        except (anthropic.APIError, RuntimeError) as e:
             print(f"  API error (attempt {attempt + 1}): {e}")
             if attempt < config.MAX_RETRIES - 1:
                 time.sleep(config.RETRY_DELAY * (2 ** attempt))
@@ -98,7 +101,7 @@ def fix_definitions():
     if still_need_fix:
         print(f"  {len(still_need_fix)} need API calls to fix")
 
-        client = anthropic.Anthropic()
+        client = claude_cli.Client()
         words = list(still_need_fix.keys())
         batch_size = config.BATCH_SIZE_FIX
         total_batches = (len(words) + batch_size - 1) // batch_size

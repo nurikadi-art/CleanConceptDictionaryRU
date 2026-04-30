@@ -12,6 +12,7 @@ from typing import Optional
 
 import anthropic
 
+import claude_cli
 import config
 
 
@@ -30,11 +31,12 @@ def save_definitions(definitions: dict, path: str):
         json.dump(definitions, f, ensure_ascii=False, indent=2)
 
 
-def call_api_with_retry(client: anthropic.Anthropic, words: list) -> dict:
+def call_api_with_retry(client, words: list) -> dict:
     """Call Claude API to generate definitions, with retry logic."""
     user_prompt = f"Дай определения для следующих слов: [{', '.join(words)}]"
 
     for attempt in range(config.MAX_RETRIES):
+        text = ""
         try:
             response = client.messages.create(
                 model=config.MODEL_GENERATE,
@@ -56,7 +58,7 @@ def call_api_with_retry(client: anthropic.Anthropic, words: list) -> dict:
             print(f"  Raw response: {text[:200]}...")
             if attempt < config.MAX_RETRIES - 1:
                 time.sleep(config.RETRY_DELAY * (2 ** attempt))
-        except anthropic.APIError as e:
+        except (anthropic.APIError, RuntimeError) as e:
             print(f"  API error (attempt {attempt + 1}): {e}")
             if attempt < config.MAX_RETRIES - 1:
                 time.sleep(config.RETRY_DELAY * (2 ** attempt))
@@ -88,7 +90,7 @@ def generate_definitions(start: int = 0, count: Optional[int] = None):
         print("All words already defined. Nothing to do.")
         return
 
-    client = anthropic.Anthropic()
+    client = claude_cli.Client()
     batch_size = config.BATCH_SIZE_GENERATE
     total_batches = (len(to_define) + batch_size - 1) // batch_size
 

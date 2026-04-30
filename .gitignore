@@ -1,6 +1,9 @@
 # Generated pipeline output (regeneratable; not version-controlled)
 output/
 
+# Pipeline run logs
+stage*.log
+
 # Python
 __pycache__/
 *.py[cod]
